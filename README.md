@@ -1,7 +1,7 @@
 # BiliDesk Rust Core — Android / iOS Desk
 
-平台无关内核（`bilidesk-core`）+ C ABI（`bilidesk-ffi`）驱动的最小可运行 Desk 端。
-Android 用 Kotlin + JNI，iOS 用 Swift，两端共享同一份 Rust 源码与头文件。
+平台无关内核（`bilidesk-core`）+ C ABI（`bilidesk-ffi`）驱动的 B 站客户端。
+Android 用 Kotlin + JNI + ExoPlayer，iOS 用 SwiftUI + AVPlayer，两端共享同一份 Rust 源码与头文件。
 
 ## 目录
 
@@ -30,16 +30,20 @@ git push -u origin main
 
 凭据通过 `gh auth login` 或 Personal Access Token 提供；仓库设为私有时 Actions 分钟数按账户配额计费。
 
-## 覆盖范围
+## 客户端功能
 
-- 内核能力：BV/AV 互转、链接解析、画质档位、WBI mixin 与签名、弹幕 XML/protobuf、字幕 SRT、DASH 选轨、HTTP 客户端（view/playurl/search/danmaku/QR）。
-- 最小 UI 只验证上述能力；播放、弹幕渲染、登录态持久化、下载等 Desk 完整功能不在本 Demo 内（与上游 WPF 行为保持不变）。
-- 网络调用全部阻塞，Kotlin 用 `Thread`、Swift 用 `DispatchQueue.global` 切到后台线程。
+- 首页：关键词搜索（视频卡片：封面/标题/UP 主/播放量/时长）、粘贴 BV 号或视频链接直达、热门词、最近搜索。
+- 详情页：封面、标题、UP 主、播放/弹幕/点赞/投币/收藏统计、分 P 选择、简介展开、复制链接、浏览器打开。
+- 播放器：原生播放（iOS AVPlayer 经 `AVAssetResourceLoader` 代理注入 Referer/UA/Cookie；Android ExoPlayer 用 `DefaultHttpDataSource` 同款请求头），画质切换、进度拖动（iOS）、弹幕开关。
+- 弹幕：拉取核心弹幕接口（最多 1200 条）并做滚动/顶部/底部轨道渲染。
+- 登录：B 站扫码登录（二维码生成 + 轮询），凭据分别存 iOS Keychain / Android SharedPreferences，登录后解锁更高画质。
+- 取流：新增 `playurl_muxed`（`fnval=1`，单条带音轨 MP4，`durl`）与 FFI 导出 `bilidesk_client_playurl_muxed_json`，供 App 内播放器直接播放；原 DASH 接口保持不变。
+- 网络调用全部阻塞，Kotlin 用 `Thread`、Swift 用专用串行队列切到后台线程。
 
 ## 本机已验证（Windows）
 
 - Rust Android target 编译：`aarch64-linux-android`、`x86_64-linux-android` → ELF `.so`
-- JNI 桥 14 个符号导出，arm64 / x86_64 均生成 `.so`
+- JNI 桥 18 个符号导出，arm64 / x86_64 均生成 `.so`
 - Gradle `assembleDebug` / `assembleRelease` 成功；APK 内含两个 `.so`，`aapt dump badging` 正常
 - `cargo test --workspace`：132 tests 通过
 

@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
-        android:label="BiliDesk Rust Core"
+        android:label="BiliDesk"
         android:supportsRtl="true"
         android:theme="@style/BiliDeskTheme">
         <activity
@@ -14,5 +14,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".VideoActivity" android:exported="false" />
+        <activity android:name=".PlayerActivity" android:exported="false" />
+        <activity android:name=".LoginActivity" android:exported="false" />
     </application>
 </manifest>

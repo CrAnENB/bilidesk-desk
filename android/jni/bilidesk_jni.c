@@ -117,6 +117,17 @@ Java_com_bilidesk_desk_BilideskNative_playUrlJson(
 }
 
 JNIEXPORT jstring JNICALL
+Java_com_bilidesk_desk_BilideskNative_playUrlMuxedJson(
+        JNIEnv *env, jclass cls, jlong handle, jstring bvid, jlong cid, jint qn) {
+    (void)cls;
+    const char *s = (*env)->GetStringUTFChars(env, bvid, NULL);
+    char *r = bilidesk_client_playurl_muxed_json(
+        (BiliDeskClient *)(intptr_t)handle, s, (int64_t)cid, (int32_t)qn);
+    (*env)->ReleaseStringUTFChars(env, bvid, s);
+    return take_jstring(env, r);
+}
+
+JNIEXPORT jstring JNICALL
 Java_com_bilidesk_desk_BilideskNative_danmakuJson(
         JNIEnv *env, jclass cls, jlong handle, jlong cid, jint durationSec, jint max) {
     (void)cls;
@@ -134,4 +145,30 @@ Java_com_bilidesk_desk_BilideskNative_searchJson(
         (BiliDeskClient *)(intptr_t)handle, s, (uint32_t)page);
     (*env)->ReleaseStringUTFChars(env, keyword, s);
     return take_jstring(env, r);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_bilidesk_desk_BilideskNative_qrGenerateJson(JNIEnv *env, jclass cls, jlong handle) {
+    (void)cls;
+    char *r = bilidesk_client_qr_generate_json((BiliDeskClient *)(intptr_t)handle);
+    return take_jstring(env, r);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_bilidesk_desk_BilideskNative_qrPollJson(
+        JNIEnv *env, jclass cls, jlong handle, jstring key) {
+    (void)cls;
+    const char *s = (*env)->GetStringUTFChars(env, key, NULL);
+    char *r = bilidesk_client_qr_poll_json((BiliDeskClient *)(intptr_t)handle, s);
+    (*env)->ReleaseStringUTFChars(env, key, s);
+    return take_jstring(env, r);
+}
+
+JNIEXPORT void JNICALL
+Java_com_bilidesk_desk_BilideskNative_setCookie(
+        JNIEnv *env, jclass cls, jlong handle, jstring cookie) {
+    (void)cls;
+    const char *s = (*env)->GetStringUTFChars(env, cookie, NULL);
+    bilidesk_client_set_cookie((BiliDeskClient *)(intptr_t)handle, s);
+    (*env)->ReleaseStringUTFChars(env, cookie, s);
 }
