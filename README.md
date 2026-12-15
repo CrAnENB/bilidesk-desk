@@ -43,4 +43,4 @@ git push -u origin main
 - Gradle `assembleDebug` / `assembleRelease` 成功；APK 内含两个 `.so`，`aapt dump badging` 正常
 - `cargo test --workspace`：132 tests 通过
 
-iOS 侧产物由 GitHub `macos-15` runner 构建，本机 Windows 无法编译，已标注未验证。
+iOS 侧已由 GitHub Actions `macos-15` runner 构建成功并验证：`iOS Desk` run 成功产出 IPA（1,307,278B，sha256 `88c735fc1b610b5968ea835997a0bc93f408989d1a4d4317e02f78bbb0846dbe`），`BiliDesk` 为 arm64 Mach-O 3,142,752B，含 423 处 `bilidesk_` 与 Rust panic 标记，bundle `com.bilidesk.desk` 2.0.2 / MinimumOSVersion 16.0。
