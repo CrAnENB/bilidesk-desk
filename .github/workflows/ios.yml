@@ -1,4 +1,5 @@
-permissions:/n  contents: write
+permissions:
+  contents: write
 
 name: iOS Desk
 
