@@ -43,7 +43,8 @@ git push -u origin main
 - 网络调用全部阻塞，Kotlin 用 `Thread`、Swift 用专用串行队列切到后台线程。
 - 番剧：PGC 列表、详情选集、按 `bvid`+`cid` 取流播放；付费/大会员内容按登录账号权限走。
 - 课程：UP 主 UGC 视频合集，按分组展开选集、取流播放（不是 B 站课堂）。
-- 接口端点、参数、字段坑、CLI/FFI 用法与真实接口验证见 [docs/BANGUMI_AND_COURSE.md](docs/BANGUMI_AND_COURSE.md)。
+- 首页入口：Android 顶部「番剧」「课程」按钮；iOS 顶部两张卡片。进入后按列表 → 详情 → 选集 → 播放器走完整链路。
+- 接口端点、参数、字段坑、CLI/FFI 用法、界面入口与真实接口验证见 [docs/BANGUMI_AND_COURSE.md](docs/BANGUMI_AND_COURSE.md)。
 
 ## 本机已验证（Windows）
 

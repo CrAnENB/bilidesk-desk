@@ -62,6 +62,21 @@ public final class BilideskNative {
         return take(bilidesk_client_search_json(c, keyword, page))
     }
 
+    public func bangumiRecommendJson(seasonType: Int32, order: Int32, page: UInt32, ps: Int32) -> String? {
+        guard let c = client else { return nil }
+        return take(bilidesk_client_bangumi_recommend_json(c, seasonType, order, page, ps))
+    }
+
+    public func bangumiDetailJson(seasonId: Int64, epId: Int64) -> String? {
+        guard let c = client else { return nil }
+        return take(bilidesk_client_bangumi_detail_json(c, seasonId, epId))
+    }
+
+    public func courseJson(bvid: String) -> String? {
+        guard let c = client else { return nil }
+        return take(bilidesk_client_course_json(c, bvid))
+    }
+
     public func danmakuJson(cid: Int64, durationSec: Int32 = 0, max: Int32 = 6000) -> String? {
         guard let c = client else { return nil }
         return take(bilidesk_client_danmaku_json(c, cid, durationSec, max))

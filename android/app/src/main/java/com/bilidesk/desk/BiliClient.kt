@@ -47,6 +47,62 @@ data class QrCodeInfo(val url: String, val qrcodeKey: String)
 
 data class QrPollResult(val state: String, val message: String?, val cookie: String?)
 
+data class BangumiItem(
+    val seasonId: Long,
+    val title: String,
+    val cover: String,
+    val score: String,
+    val indexShow: String,
+    val totalCount: Int,
+    val isFinish: Boolean,
+)
+
+data class BangumiPage(val items: List<BangumiItem>, val hasNext: Boolean)
+
+data class BangumiEpisode(
+    val epId: Long,
+    val bvid: String,
+    val cid: Long,
+    val title: String,
+    val durationSec: Long,
+)
+
+data class BangumiDetail(
+    val seasonId: Long,
+    val title: String,
+    val cover: String,
+    val score: String,
+    val area: String,
+    val episodes: List<BangumiEpisode>,
+)
+
+data class CourseEpisode(
+    val bvid: String,
+    val cid: Long,
+    val title: String,
+    val cover: String,
+    val durationSec: Long,
+    val number: Int,
+    val sectionTitle: String,
+)
+
+data class CourseInfo(
+    val seasonId: Long,
+    val title: String,
+    val cover: String,
+    val epCount: Int,
+    val episodes: List<CourseEpisode>,
+)
+
+/** One row in the shared episode list; passed to EpisodeListActivity. */
+data class EpisodeEntry(
+    val bvid: String,
+    val cid: Long,
+    val title: String,
+    val durationSec: Long,
+    val cover: String,
+) : java.io.Serializable
+
 /** Headers the Bilibili CDN requires for media requests. */
 object BiliHTTP {
     const val userAgent =
@@ -104,6 +160,22 @@ object BiliClient {
         run({ BilideskNative.viewJson(handle, bvid) }, ::parseView, done)
     }
 
+    fun bangumiList(page: Int, done: (BangumiPage?, String?) -> Unit) {
+        run(
+            { BilideskNative.bangumiRecommendJson(handle, 1, 0, page, 25) },
+            ::parseBangumiPage,
+            done,
+        )
+    }
+
+    fun bangumiDetail(seasonId: Long, done: (BangumiDetail?, String?) -> Unit) {
+        run({ BilideskNative.bangumiDetailJson(handle, seasonId, 0L) }, ::parseBangumiDetail, done)
+    }
+
+    fun course(bvid: String, done: (CourseInfo?, String?) -> Unit) {
+        run({ BilideskNative.courseJson(handle, bvid) }, ::parseCourse, done)
+    }
+
     fun playUrlMuxed(bvid: String, cid: Long, qn: Int, done: (PlayUrlResult?, String?) -> Unit) {
         run({ BilideskNative.playUrlMuxedJson(handle, bvid, cid, qn) }, ::parsePlayUrl, done)
     }
@@ -139,6 +211,81 @@ object BiliClient {
             )
         }
         return out
+    }
+
+    private fun parseBangumiPage(raw: String): BangumiPage {
+        val o = JSONObject(raw)
+        val arr = o.optJSONArray("items") ?: JSONArray()
+        val items = ArrayList<BangumiItem>(arr.length())
+        for (i in 0 until arr.length()) {
+            val it = arr.getJSONObject(i)
+            items.add(
+                BangumiItem(
+                    seasonId = it.optLong("season_id"),
+                    title = it.optString("title"),
+                    cover = it.optString("cover"),
+                    score = it.optString("score"),
+                    indexShow = it.optString("index_show"),
+                    totalCount = it.optInt("total_count"),
+                    isFinish = it.optBoolean("is_finish"),
+                )
+            )
+        }
+        return BangumiPage(items, o.optBoolean("has_next"))
+    }
+
+    private fun parseBangumiDetail(raw: String): BangumiDetail {
+        val o = JSONObject(raw)
+        val arr = o.optJSONArray("episodes") ?: JSONArray()
+        val episodes = ArrayList<BangumiEpisode>(arr.length())
+        for (i in 0 until arr.length()) {
+            val ep = arr.getJSONObject(i)
+            episodes.add(
+                BangumiEpisode(
+                    epId = ep.optLong("ep_id"),
+                    bvid = ep.optString("bvid"),
+                    cid = ep.optLong("cid"),
+                    title = ep.optString("title"),
+                    durationSec = ep.optLong("duration_sec"),
+                )
+            )
+        }
+        return BangumiDetail(
+            seasonId = o.optLong("season_id"),
+            title = o.optString("title"),
+            cover = o.optString("cover"),
+            score = o.optString("score"),
+            area = o.optString("area"),
+            episodes = episodes,
+        )
+    }
+
+    private fun parseCourse(raw: String): CourseInfo? {
+        if (raw.trim() == "null") return null
+        val o = JSONObject(raw)
+        val arr = o.optJSONArray("episodes") ?: JSONArray()
+        val episodes = ArrayList<CourseEpisode>(arr.length())
+        for (i in 0 until arr.length()) {
+            val ep = arr.getJSONObject(i)
+            episodes.add(
+                CourseEpisode(
+                    bvid = ep.optString("bvid"),
+                    cid = ep.optLong("cid"),
+                    title = ep.optString("title"),
+                    cover = ep.optString("cover"),
+                    durationSec = ep.optLong("duration_sec"),
+                    number = ep.optInt("number"),
+                    sectionTitle = ep.optString("section_title"),
+                )
+            )
+        }
+        return CourseInfo(
+            seasonId = o.optLong("season_id"),
+            title = o.optString("title"),
+            cover = o.optString("cover"),
+            epCount = o.optInt("ep_count"),
+            episodes = episodes,
+        )
     }
 
     private fun parseView(raw: String): VideoInfo {

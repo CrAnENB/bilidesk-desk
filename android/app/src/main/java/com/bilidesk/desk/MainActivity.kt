@@ -55,6 +55,16 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.BLACK)
         })
         header.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        header.addView(Button(this).apply {
+            text = "番剧"
+            isAllCaps = false
+            setOnClickListener { startActivity(Intent(this@MainActivity, BangumiActivity::class.java)) }
+        })
+        header.addView(Button(this).apply {
+            text = "课程"
+            isAllCaps = false
+            setOnClickListener { startActivity(Intent(this@MainActivity, CourseActivity::class.java)) }
+        })
         loginBtn = Button(this).apply {
             isAllCaps = false
             setOnClickListener { startActivity(Intent(this@MainActivity, LoginActivity::class.java)) }

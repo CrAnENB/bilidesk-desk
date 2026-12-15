@@ -129,6 +129,12 @@ char *bilidesk_client_course_json(BiliDeskClient *client, const char *bvid);
 
 返回值需由调用方用 `bilidesk_client_free_string` 释放。`NULL` 表示请求失败；`course_json` 返回字符串 `"null"` 表示视频不属于任何合集，这两种情况要分开处理。
 
+### App 界面
+
+- Android：首页顶部「番剧」「课程」两个入口。番剧页分页列表 → 详情选集；课程页输入合集内任意 BV 号 → 选集。两端共用 `EpisodeListActivity`，点选进入原有 `PlayerActivity`。
+- iOS：首页顶部两个入口。番剧列表 → 详情 → `EpisodeListView`；课程页输入 BV 号 → `EpisodeListView`。选集后全屏进入原有 `PlayerView`。
+- 界面只做展示与跳转；请求、解析、错误提示全部来自内核 JSON。
+
 ## 8. 验证记录
 
 在本机 Windows 执行（测试环境 `CARGO_TARGET_DIR` 指向英文目录）：
@@ -151,3 +157,17 @@ bilidesk playurl BV1UbmgBFExH --cid 34660880103 --qn 64 --muxed
 - 番剧与课程首集均成功取到带音轨的播放地址。
 
 测试覆盖：7 个纯解析单元测试 + 6 个 HTTP mock 测试（列表/详情/课程/错误路径），加上原有测试共 144 个通过；CI 仓库副本同样全绿。
+
+Android 端也已在本机重编并打包：
+
+```bash
+cargo build --release -p bilidesk-ffi --target aarch64-linux-android
+cargo build --release -p bilidesk-ffi --target x86_64-linux-android
+# NDK clang 编 jni/bilidesk_jni.c，llvm-nm 可见 3 个新 JNI 符号
+./gradlew assembleDebug
+```
+
+- `BUILD SUCCESSFUL in 57s`；仅一条 `getSerializableExtra` 弃用警告，不影响功能。
+- `arm64-v8a` APK sha256 `4822a2bedd8be18c58803ee0afd66051a5a8041e3570431563499fdda27d0593`
+- `x86_64` APK sha256 `776aeaf5c59591e101a36e8c7a469770fc15e934b0d1bd5a2130f85f18b1ef4c`
+- iOS 侧本机没有 Swift 编译器，未本地编译；由 GitHub Actions `macos-15` 验证。

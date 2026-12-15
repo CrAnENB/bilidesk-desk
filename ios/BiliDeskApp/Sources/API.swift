@@ -104,6 +104,36 @@ final class BiliAPI {
         try await call { self.native.viewJson(bvid: bvid) }
     }
 
+    func bangumiList(page: Int, ps: Int = 25) async throws -> BangumiPage {
+        try await call {
+            self.native.bangumiRecommendJson(seasonType: 1, order: 0, page: UInt32(page), ps: Int32(ps))
+        }
+    }
+
+    func bangumiDetail(seasonId: Int64) async throws -> BangumiDetail {
+        try await call { self.native.bangumiDetailJson(seasonId: seasonId, epId: 0) }
+    }
+
+    /// Returns nil when the video is not part of a creator series.
+    func course(bvid: String) async throws -> CourseInfo? {
+        let text: String = try await withCheckedThrowingContinuation { (cont: CheckedContinuation<String, Error>) in
+            worker.async {
+                self.prepare()
+                if let s = self.native.courseJson(bvid: bvid) {
+                    cont.resume(returning: s)
+                } else {
+                    cont.resume(throwing: APIError.message(self.native.lastError))
+                }
+            }
+        }
+        guard text != "null", let data = text.data(using: .utf8) else { return nil }
+        do {
+            return try decoder.decode(CourseInfo.self, from: data)
+        } catch {
+            throw APIError.message("数据解析失败: \(error.localizedDescription)")
+        }
+    }
+
     func playUrlMuxed(bvid: String, cid: Int64, qn: Int32) async throws -> PlayUrlResult {
         try await call { self.native.playUrlMuxedJson(bvid: bvid, cid: cid, qn: qn) }
     }

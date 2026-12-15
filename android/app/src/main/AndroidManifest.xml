@@ -15,6 +15,9 @@
             </intent-filter>
         </activity>
         <activity android:name=".VideoActivity" android:exported="false" />
+        <activity android:name=".BangumiActivity" android:exported="false" />
+        <activity android:name=".CourseActivity" android:exported="false" />
+        <activity android:name=".EpisodeListActivity" android:exported="false" />
         <activity android:name=".PlayerActivity" android:exported="false" />
         <activity android:name=".LoginActivity" android:exported="false" />
     </application>

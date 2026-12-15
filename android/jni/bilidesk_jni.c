@@ -148,6 +148,35 @@ Java_com_bilidesk_desk_BilideskNative_searchJson(
 }
 
 JNIEXPORT jstring JNICALL
+Java_com_bilidesk_desk_BilideskNative_bangumiRecommendJson(
+        JNIEnv *env, jclass cls, jlong handle, jint seasonType, jint order, jint page, jint ps) {
+    (void)cls;
+    char *r = bilidesk_client_bangumi_recommend_json(
+        (BiliDeskClient *)(intptr_t)handle, (int32_t)seasonType, (int32_t)order,
+        (uint32_t)page, (int32_t)ps);
+    return take_jstring(env, r);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_bilidesk_desk_BilideskNative_bangumiDetailJson(
+        JNIEnv *env, jclass cls, jlong handle, jlong seasonId, jlong epId) {
+    (void)cls;
+    char *r = bilidesk_client_bangumi_detail_json(
+        (BiliDeskClient *)(intptr_t)handle, (int64_t)seasonId, (int64_t)epId);
+    return take_jstring(env, r);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_bilidesk_desk_BilideskNative_courseJson(
+        JNIEnv *env, jclass cls, jlong handle, jstring bvid) {
+    (void)cls;
+    const char *s = (*env)->GetStringUTFChars(env, bvid, NULL);
+    char *r = bilidesk_client_course_json((BiliDeskClient *)(intptr_t)handle, s);
+    (*env)->ReleaseStringUTFChars(env, bvid, s);
+    return take_jstring(env, r);
+}
+
+JNIEXPORT jstring JNICALL
 Java_com_bilidesk_desk_BilideskNative_qrGenerateJson(JNIEnv *env, jclass cls, jlong handle) {
     (void)cls;
     char *r = bilidesk_client_qr_generate_json((BiliDeskClient *)(intptr_t)handle);

@@ -25,6 +25,9 @@ object BilideskNative {
     external fun playUrlMuxedJson(handle: Long, bvid: String, cid: Long, qn: Int): String
     external fun danmakuJson(handle: Long, cid: Long, durationSec: Int, max: Int): String
     external fun searchJson(handle: Long, keyword: String, page: Int): String
+    external fun bangumiRecommendJson(handle: Long, seasonType: Int, order: Int, page: Int, ps: Int): String
+    external fun bangumiDetailJson(handle: Long, seasonId: Long, epId: Long): String
+    external fun courseJson(handle: Long, bvid: String): String
     external fun qrGenerateJson(handle: Long): String
     external fun qrPollJson(handle: Long, key: String): String
     external fun setCookie(handle: Long, cookie: String)

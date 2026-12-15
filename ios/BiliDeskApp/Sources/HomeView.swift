@@ -27,6 +27,37 @@ struct HomeView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 10) {
+                            NavigationLink {
+                                BangumiListView()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "tv")
+                                    Text("番剧")
+                                }
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+                            }
+                            .buttonStyle(.plain)
+
+                            NavigationLink {
+                                CourseView()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "rectangle.stack")
+                                    Text("课程合集")
+                                }
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.top, 4)
+
                         if loading {
                             HStack {
                                 Spacer()

@@ -85,6 +85,69 @@ struct QrPollResult: Codable {
     let cookie: String?
 }
 
+// MARK: - Bangumi (PGC) and creator series ("course")
+
+struct BangumiItem: Codable, Identifiable, Hashable {
+    let seasonId: Int64
+    let title: String
+    let cover: String
+    let score: String
+    let indexShow: String
+    let totalCount: Int32
+    let isFinish: Bool
+    var id: Int64 { seasonId }
+}
+
+struct BangumiPage: Codable, Hashable {
+    let items: [BangumiItem]
+    let hasNext: Bool
+}
+
+struct BangumiEpisode: Codable, Identifiable, Hashable {
+    let epId: Int64
+    let bvid: String
+    let cid: Int64
+    let title: String
+    let durationSec: Int64
+    var id: Int64 { epId }
+}
+
+struct BangumiDetail: Codable, Hashable {
+    let seasonId: Int64
+    let title: String
+    let cover: String
+    let score: String
+    let area: String
+    let episodes: [BangumiEpisode]
+}
+
+struct CourseEpisode: Codable, Hashable {
+    let bvid: String
+    let cid: Int64
+    let title: String
+    let cover: String
+    let durationSec: Int64
+    let number: Int32
+    let sectionTitle: String
+}
+
+struct CourseInfo: Codable, Hashable {
+    let seasonId: Int64
+    let title: String
+    let cover: String
+    let epCount: Int32
+    let episodes: [CourseEpisode]
+}
+
+struct EpisodeEntry: Identifiable, Hashable {
+    let bvid: String
+    let cid: Int64
+    let title: String
+    let durationSec: Int64
+    let cover: String
+    var id: String { "\(bvid)-\(cid)" }
+}
+
 func formatCount(_ n: Int64) -> String {
     switch n {
     case ..<10_000:
