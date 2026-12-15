@@ -1,0 +1,50 @@
+name: BiliDesk
+
+options:
+  bundleIdPrefix: com.bilidesk
+  deploymentTarget:
+    iOS: "16.0"
+  groupSortPosition: top
+
+targets:
+  BiliDesk:
+    type: application
+    platform: iOS
+    sources:
+      - path: BiliDeskApp/Sources
+    info:
+      path: BiliDeskApp/Info.plist
+      properties:
+        CFBundleDisplayName: BiliDesk
+        CFBundleShortVersionString: "2.0.2"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bilidesk.desk
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: BiliDeskApp/Bridging/BiliDesk-Bridging-Header.h
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/BiliDeskApp/include"
+          - "$(SRCROOT)/../rust/include"
+        LIBRARY_SEARCH_PATHS:
+          - "$(SRCROOT)/build/ios/universal"
+        OTHER_LDFLAGS:
+          - "-lbilidesk_ffi"
+          - "-lz"
+          - "-lc++"
+        ENABLE_BITCODE: NO
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        CODE_SIGNING_ALLOWED: NO
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"

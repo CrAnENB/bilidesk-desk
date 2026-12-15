@@ -1,0 +1,13 @@
+[package]
+name = "bilidesk-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "OS adapters for the BiliDesk Rust core: data/cache/download paths, atomic file IO, single-instance lock, URL launcher."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

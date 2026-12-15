@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="BiliDeskTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#2B6CB0</item>
+        <item name="colorPrimaryDark">#1F4E79</item>
+        <item name="colorAccent">#2B6CB0</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

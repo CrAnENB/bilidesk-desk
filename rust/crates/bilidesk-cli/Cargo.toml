@@ -1,0 +1,16 @@
+[package]
+name = "bilidesk-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Command-line front-end for bilidesk-core (and a reference for every Desk shell integration)."
+
+[[bin]]
+name = "bilidesk"
+path = "src/main.rs"
+
+[dependencies]
+bilidesk-core = { path = "../bilidesk-core" }
+bilidesk-platform = { path = "../bilidesk-platform" }
+serde.workspace = true
+serde_json.workspace = true

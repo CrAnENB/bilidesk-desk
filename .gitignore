@@ -1,0 +1,20 @@
+# Rust
+rust/target/
+**/target/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/jniLibs/**/*.so
+
+# iOS
+ios/build/
+ios/BiliDesk.xcodeproj/
+ios/*.xcworkspace/
+ios/DerivedData/
+
+# OS
+.DS_Store
+Thumbs.db

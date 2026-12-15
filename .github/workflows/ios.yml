@@ -1,0 +1,55 @@
+name: iOS Desk
+
+on:
+  push:
+    branches: [bilidesk-mobile-ci, main]
+    paths:
+      - 'ios/**'
+      - 'rust/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+
+      - name: Build Rust XCFramework
+        run: bash ios/scripts/build-rust-ios.sh
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned IPA
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          xcodebuild -project BiliDesk.xcodeproj -target BiliDesk \
+            -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+            CONFIGURATION_BUILD_DIR="$PWD/build/out" \
+            build
+          APP_DIR="$(find build -maxdepth 4 -name 'BiliDesk.app' -type d | head -1)"
+          echo "APP_DIR=$APP_DIR"
+          test -n "$APP_DIR"
+          rm -rf build/ipa && mkdir -p build/ipa/Payload
+          cp -R "$APP_DIR" build/ipa/Payload/BiliDesk.app
+          (cd build/ipa && zip -qr ../BiliDesk.ipa Payload)
+          ls -la build/BiliDesk.ipa
+          unzip -l build/BiliDesk.ipa | head -30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bilidesk-ios-ipa
+          path: ios/build/BiliDesk.ipa
+          if-no-files-found: error
