@@ -8,6 +8,7 @@ OUT="$ROOT/build/ios"
 mkdir -p "$OUT/universal"
 
 export PATH="$HOME/.cargo/bin:$PATH"
+export IPHONEOS_DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-16.0}"
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios >/dev/null 2>&1 || true
 
 for target in aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios; do
