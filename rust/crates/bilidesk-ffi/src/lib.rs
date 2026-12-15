@@ -467,6 +467,54 @@ pub unsafe extern "C" fn bilidesk_client_search_json(
     })
 }
 
+/// PGC bangumi recommendations. `season_type`: 1 anime / 2 movie / 3 documentary /
+/// 5 teleplay / 7 variety; `order`: 0 updated / 1 danmaku / 2 plays / 3 follows /
+/// 4 score / 5 air date. Returns `BangumiPage` JSON.
+#[no_mangle]
+pub unsafe extern "C" fn bilidesk_client_bangumi_recommend_json(
+    client: *mut BiliDeskClient,
+    season_type: i32,
+    order: i32,
+    page: u32,
+    ps: i32,
+) -> *mut c_char {
+    ffi_string(|| {
+        let c = client_ref(client)?;
+        json_string(&c.bangumi_recommend(season_type, order, page, ps)?)
+    })
+}
+
+/// PGC bangumi detail + episode list. Pass `season_id` (and ep_id = 0) or
+/// `ep_id` (and season_id = 0). Returns `BangumiDetail` JSON.
+#[no_mangle]
+pub unsafe extern "C" fn bilidesk_client_bangumi_detail_json(
+    client: *mut BiliDeskClient,
+    season_id: i64,
+    ep_id: i64,
+) -> *mut c_char {
+    ffi_string(|| {
+        let c = client_ref(client)?;
+        json_string(&c.bangumi_detail(season_id, ep_id)?)
+    })
+}
+
+/// Creator series / "course" attached to a video. Returns `CourseInfo` JSON, or
+/// the literal `null` (non-NULL pointer) when the video is not in a series.
+#[no_mangle]
+pub unsafe extern "C" fn bilidesk_client_course_json(
+    client: *mut BiliDeskClient,
+    bvid: *const c_char,
+) -> *mut c_char {
+    ffi_string(|| {
+        let c = client_ref(client)?;
+        let bvid = c_str(bvid, "bvid")?;
+        match c.course(bvid)? {
+            Some(info) => json_string(&info),
+            None => Ok("null".to_string()),
+        }
+    })
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn bilidesk_client_danmaku_json(
     client: *mut BiliDeskClient,

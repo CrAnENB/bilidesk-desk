@@ -1,5 +1,7 @@
 //! Blocking HTTP client for the Bilibili web API.
 
+use super::bangumi::{parse_bangumi_detail, parse_bangumi_page, BangumiDetail, BangumiPage};
+use super::course::{parse_course_info, CourseInfo};
 use super::models::{
     parse_qr_cookie_pairs, parse_search_item, parse_video_info, PlayUrlResult, PlayerInfo,
     QrCodeInfo, SearchItem, VideoInfo,
@@ -650,6 +652,61 @@ impl BiliClient {
             .map(|arr| arr.iter().filter_map(parse_search_item).collect())
             .unwrap_or_default();
         Ok(items)
+    }
+
+    // ------------------------------------------------------------ bangumi / course
+
+    /// PGC bangumi recommendations (`/pgc/season/index/result`).
+    /// `season_type`: 1 bangumi / 2 movie / 3 documentary / 5 teleplay / 7 variety.
+    /// `order`: 0 recently updated / 1 danmaku / 2 plays / 3 follows / 4 score / 5 air date.
+    /// No login and no WBI signature needed; Referer stays `www.bilibili.com`.
+    pub fn bangumi_recommend(
+        &self,
+        season_type: i32,
+        order: i32,
+        page: u32,
+        ps: i32,
+    ) -> Result<BangumiPage> {
+        let page = page.max(1);
+        let ps = ps.clamp(1, 50);
+        let params = vec![
+            ("season_type".to_string(), season_type.to_string()),
+            ("type".to_string(), "0".to_string()),
+            ("order".to_string(), order.to_string()),
+            ("page".to_string(), page.to_string()),
+            ("ps".to_string(), ps.to_string()),
+        ];
+        // sign=false: upstream confirms this PGC index endpoint needs no WBI.
+        let resp = self.api_json("/pgc/season/index/result", &params, false, "data")?;
+        let data = Self::require_ok(resp, "加载番剧列表失败")?;
+        Ok(parse_bangumi_page(&data, ps))
+    }
+
+    /// PGC bangumi detail + top-level episode list (`/pgc/view/web/season`).
+    /// Pass either `season_id` or `ep_id` (the other = 0). Both return the full season.
+    /// Upstream quirk: the payload lives under root `result`, not `data`.
+    pub fn bangumi_detail(&self, season_id: i64, ep_id: i64) -> Result<BangumiDetail> {
+        if season_id <= 0 && ep_id <= 0 {
+            return Err(Error::InvalidInput("season_id / ep_id 至少要有一个".into()));
+        }
+        let params = if ep_id > 0 {
+            vec![("ep_id".to_string(), ep_id.to_string())]
+        } else {
+            vec![("season_id".to_string(), season_id.to_string())]
+        };
+        let resp = self.api_json("/pgc/view/web/season", &params, false, "result")?;
+        let data = Self::require_ok(resp, "加载番剧详情失败")?;
+        parse_bangumi_detail(&data)
+    }
+
+    /// Creator series / "course" (`ugc_season`) attached to a video.
+    /// `view` already carries it, so no extra request in the normal case.
+    /// Returns `None` when the video is not part of a series.
+    pub fn course(&self, bvid: &str) -> Result<Option<CourseInfo>> {
+        let params = vec![("bvid".to_string(), bvid.to_string())];
+        let resp = self.api_json("/x/web-interface/view", &params, false, "data")?;
+        let data = Self::require_ok(resp, "获取视频信息失败")?;
+        Ok(data.get("ugc_season").and_then(parse_course_info))
     }
 
     /// One danmaku protobuf segment (6 minutes per segment, 1-based index).

@@ -4,7 +4,7 @@ use crate::error::{Error, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-fn get_str(v: &Value, key: &str) -> String {
+pub(crate) fn get_str(v: &Value, key: &str) -> String {
     match v.get(key) {
         Some(Value::String(s)) => s.clone(),
         Some(Value::Number(n)) => n.to_string(),
@@ -12,7 +12,7 @@ fn get_str(v: &Value, key: &str) -> String {
     }
 }
 
-fn get_i64(v: &Value, key: &str) -> i64 {
+pub(crate) fn get_i64(v: &Value, key: &str) -> i64 {
     v.get(key).and_then(Value::as_i64).unwrap_or(0)
 }
 
@@ -27,7 +27,7 @@ pub fn normalize_url(raw: &str) -> String {
     }
 }
 
-fn strip_em_tags(s: &str) -> String {
+pub(crate) fn strip_em_tags(s: &str) -> String {
     s.replace("<em class=\"keyword\">", "")
         .replace("</em>", "")
         .replace("&amp;", "&")

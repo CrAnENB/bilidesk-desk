@@ -726,3 +726,124 @@ fn qr_login_top_level_error_is_failed() {
     let err = client.qr_login_generate().unwrap_err();
     assert_eq!(err.code(), -400);
 }
+
+fn bangumi_recommend_json() -> Value {
+    json!({
+        "code": 0, "message": "0",
+        "data": {
+            "has_next": 1,
+            "list": [
+                {"season_id": 28747, "title": "凡人修仙传", "cover": "//i0.hdslb.com/a.jpg",
+                 "score": "9.7", "ep_size": 204, "badge": "出品", "season_type": 4,
+                 "index_show": "更新至第204话"},
+                {"title": "no id"}
+            ]
+        }
+    })
+}
+
+fn bangumi_detail_json() -> Value {
+    json!({
+        "code": 0, "message": "success",
+        "result": {
+            "season_id": 28747, "title": "凡人修仙传", "cover": "//i0.hdslb.com/c.jpg",
+            "season_type_name": "国创", "rating": {"score": "9.7"}, "stat": {"follow": 456},
+            "episodes": [
+                {"ep_id": 733316, "bvid": "BV1vT411d7QE", "cid": 1022370693,
+                 "title": "1", "duration": 1203160, "status": 2},
+                {"ep_id": 733400, "bvid": "", "title": "预告", "duration": 1000, "status": 0}
+            ]
+        }
+    })
+}
+
+#[test]
+fn bangumi_recommend_uses_pgc_endpoint_without_wbi() {
+    let server = MockServer::start(vec![MockResponse::json(bangumi_recommend_json())]);
+    let client = client_for(&server, true); // WBI keys present, but this endpoint must NOT sign
+    let page = client.bangumi_recommend(1, 0, 2, 25).unwrap();
+    assert_eq!(page.items.len(), 1);
+    assert_eq!(page.items[0].season_id, 28747);
+    assert_eq!(page.items[0].score, "9.7");
+    assert!(page.has_next);
+
+    let reqs = server.requests();
+    assert_eq!(reqs.len(), 1); // no extra nav fetch => unsigned
+    assert_eq!(reqs[0].path, "/pgc/season/index/result");
+    assert_eq!(reqs[0].q("season_type"), Some("1"));
+    assert_eq!(reqs[0].q("type"), Some("0"));
+    assert_eq!(reqs[0].q("page"), Some("2"));
+    assert_eq!(reqs[0].q("ps"), Some("25"));
+    assert!(reqs[0].q("w_rid").is_none(), "pgc index is unsigned");
+}
+
+#[test]
+fn bangumi_detail_reads_root_result_and_keeps_playable_episodes() {
+    let server = MockServer::start(vec![MockResponse::json(bangumi_detail_json())]);
+    let client = client_for(&server, true);
+    let d = client.bangumi_detail(28747, 0).unwrap();
+    assert_eq!(d.season_id, 28747);
+    assert_eq!(d.score, "9.7");
+    assert_eq!(d.follow_count, 456);
+    assert_eq!(d.episodes.len(), 1); // trailer without bvid dropped
+    assert_eq!(d.episodes[0].bvid, "BV1vT411d7QE");
+    assert_eq!(d.episodes[0].duration_sec, 1203);
+
+    let reqs = server.requests();
+    assert_eq!(reqs.len(), 1);
+    assert_eq!(reqs[0].path, "/pgc/view/web/season");
+    assert_eq!(reqs[0].q("season_id"), Some("28747"));
+    assert!(reqs[0].q("ep_id").is_none());
+    assert!(reqs[0].q("w_rid").is_none(), "pgc detail is unsigned");
+}
+
+#[test]
+fn bangumi_detail_accepts_ep_id_and_reports_api_error() {
+    let server = MockServer::start(vec![
+        MockResponse::json(bangumi_detail_json()),
+        MockResponse::json(json!({"code": -404, "message": "啥都没有"})),
+    ]);
+    let client = client_for(&server, false);
+    let d = client.bangumi_detail(0, 733316).unwrap();
+    assert_eq!(d.season_id, 28747);
+    let reqs = server.requests();
+    assert_eq!(reqs[0].q("ep_id"), Some("733316"));
+    assert!(reqs[0].q("season_id").is_none());
+
+    let err = client.bangumi_detail(99999, 0).unwrap_err();
+    assert_eq!(err.code(), -404);
+}
+
+#[test]
+fn course_extracts_ugc_season_from_view_response() {
+    let mut body = view_json();
+    body["data"]["ugc_season"] = json!({
+        "id": 8439808, "title": "RUST GO", "cover": "//i0.hdslb.com/c.jpg",
+        "mid": 61214429, "intro": "从入门到精通", "ep_count": 2,
+        "sections": [{"id": 1, "title": "Rust", "episodes": [
+            {"bvid": "BV1", "aid": 11, "cid": 101, "title": "P1",
+             "arc": {"pic": "http://i0.hdslb.com/a.jpg", "duration": 60, "stat": {"view": 9}}},
+            {"bvid": "BV2", "aid": 12, "cid": 102, "title": "P2", "arc": {"duration": 70}}
+        ]}]
+    });
+    let server = MockServer::start(vec![MockResponse::json(body)]);
+    let client = client_for(&server, false);
+    let course = client.course("BV1xx411c7mD").unwrap().unwrap();
+    assert_eq!(course.season_id, 8439808);
+    assert_eq!(course.title, "RUST GO");
+    assert_eq!(course.episodes.len(), 2);
+    assert_eq!(course.episodes[0].number, 1);
+    assert_eq!(course.episodes[1].number, 2);
+    assert_eq!(course.episodes[0].view_count, 9);
+
+    let reqs = server.requests();
+    assert_eq!(reqs[0].path, "/x/web-interface/view");
+    assert_eq!(reqs[0].q("bvid"), Some("BV1xx411c7mD"));
+}
+
+#[test]
+fn course_returns_none_when_video_has_no_series() {
+    let server = MockServer::start(vec![MockResponse::json(view_json())]);
+    let client = client_for(&server, false);
+    assert!(client.course("BV1xx411c7mD").unwrap().is_none());
+}

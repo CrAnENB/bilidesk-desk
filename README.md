@@ -12,6 +12,8 @@ Android 用 Kotlin + JNI + ExoPlayer，iOS 用 SwiftUI + AVPlayer，两端共享
 | `ios/` | SwiftUI App + Swift 封装 + XcodeGen `project.yml` |
 | `scripts/build-android-native.sh` | CI 中现编 Rust `.so` + JNI `.so` |
 | `ios/scripts/build-rust-ios.sh` | CI 中现编 iOS XCFramework |
+| `config.example.env` | 可选环境配置示例（都有默认值） |
+| `docs/BANGUMI_AND_COURSE.md` | 番剧 / 课程接口接入方案、字段口径与实测记录 |
 | `.github/workflows/android.yml` | `ubuntu-latest` 出 APK 并上传 artifact |
 | `.github/workflows/ios.yml` | `macos-15` 出 IPA 并上传 artifact |
 
@@ -39,12 +41,16 @@ git push -u origin main
 - 登录：B 站扫码登录（二维码生成 + 轮询），凭据分别存 iOS Keychain / Android SharedPreferences，登录后解锁更高画质。
 - 取流：新增 `playurl_muxed`（`fnval=1`，单条带音轨 MP4，`durl`）与 FFI 导出 `bilidesk_client_playurl_muxed_json`，供 App 内播放器直接播放；原 DASH 接口保持不变。
 - 网络调用全部阻塞，Kotlin 用 `Thread`、Swift 用专用串行队列切到后台线程。
+- 番剧：PGC 列表、详情选集、按 `bvid`+`cid` 取流播放；付费/大会员内容按登录账号权限走。
+- 课程：UP 主 UGC 视频合集，按分组展开选集、取流播放（不是 B 站课堂）。
+- 接口端点、参数、字段坑、CLI/FFI 用法与真实接口验证见 [docs/BANGUMI_AND_COURSE.md](docs/BANGUMI_AND_COURSE.md)。
 
 ## 本机已验证（Windows）
 
 - Rust Android target 编译：`aarch64-linux-android`、`x86_64-linux-android` → ELF `.so`
 - JNI 桥 18 个符号导出，arm64 / x86_64 均生成 `.so`
 - Gradle `assembleDebug` / `assembleRelease` 成功；APK 内含两个 `.so`，`aapt dump badging` 正常
-- `cargo test --workspace`：132 tests 通过
+- `cargo test --workspace`：144 tests 通过（含番剧/课程解析 7 项 + HTTP mock 6 项）
+- 真实接口：番剧 `ss28747` 325 集、课程 `BV1UbmgBFExH` 9 集 2 分组、两处分集均成功取到播放地址
 
 iOS 侧已由 GitHub Actions `macos-15` runner 构建成功并验证：`iOS Desk` run 成功产出 IPA（1,307,278B，sha256 `88c735fc1b610b5968ea835997a0bc93f408989d1a4d4317e02f78bbb0846dbe`），`BiliDesk` 为 arm64 Mach-O 3,142,752B，含 423 处 `bilidesk_` 与 Rust panic 标记，bundle `com.bilidesk.desk` 2.0.2 / MinimumOSVersion 16.0。

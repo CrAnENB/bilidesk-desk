@@ -38,6 +38,11 @@ impl Args {
             "--wts",
             "--interval-ms",
             "--audio-tier",
+            "--season-type",
+            "--order",
+            "--ps",
+            "--sid",
+            "--epid",
         ];
         let mut positionals = Vec::new();
         let mut values = HashMap::new();
@@ -144,7 +149,8 @@ fn run(args: &Args) -> Result<()> {
             Error::InvalidInput(
                 "用法: bilidesk [--cookie C] [--api-base URL] <command> [args]\n\
                  命令: version av2bv bv2av parse quality sign-query view playurl search \
-                 danmaku subtitle qr-generate qr-poll sponsor sanitize paths download-name"
+                 bangumi-list bangumi-detail course danmaku subtitle qr-generate qr-poll \
+                 sponsor sanitize paths download-name"
                     .into(),
             )
         })?;
@@ -221,7 +227,11 @@ fn run(args: &Args) -> Result<()> {
             let client = build_client(args)?;
             let (info, cid) = resolve_video(&client, args)?;
             let qn = args.number("--qn")?.unwrap_or(80) as i32;
-            let res = client.playurl(&info.bvid, cid, qn, args.has("--hq-audio"))?;
+            let res = if args.has("--muxed") {
+                client.playurl_muxed(&info.bvid, cid, qn)?
+            } else {
+                client.playurl(&info.bvid, cid, qn, args.has("--hq-audio"))?
+            };
             print_json(&res)?;
         }
         "search" => {
@@ -229,6 +239,28 @@ fn run(args: &Args) -> Result<()> {
             let keyword = positional(args, 1, "keyword")?;
             let page = args.number("--page")?.unwrap_or(1).max(1) as u32;
             print_json(&client.search(&keyword, page)?)?;
+        }
+        "bangumi-list" => {
+            let client = build_client(args)?;
+            let season_type = args.number("--season-type")?.unwrap_or(1) as i32;
+            let order = args.number("--order")?.unwrap_or(0) as i32;
+            let page = args.number("--page")?.unwrap_or(1).max(1) as u32;
+            let ps = args.number("--ps")?.unwrap_or(25) as i32;
+            print_json(&client.bangumi_recommend(season_type, order, page, ps)?)?;
+        }
+        "bangumi-detail" => {
+            let client = build_client(args)?;
+            let season_id = args.number("--sid")?.unwrap_or(0);
+            let ep_id = args.number("--epid")?.unwrap_or(0);
+            print_json(&client.bangumi_detail(season_id, ep_id)?)?;
+        }
+        "course" => {
+            let client = build_client(args)?;
+            let bvid = positional(args, 1, "bvid")?;
+            match client.course(&bvid)? {
+                Some(course) => print_json(&course)?,
+                None => println!("null"),
+            }
         }
         "danmaku" => {
             let client = build_client(args)?;

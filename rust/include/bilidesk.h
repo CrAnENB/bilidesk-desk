@@ -85,6 +85,13 @@ char *bilidesk_client_playurl_muxed_json(BiliDeskClient *client, const char *bvi
                                          int64_t cid, int32_t qn);
 char *bilidesk_client_search_json(BiliDeskClient *client, const char *keyword,
                                   uint32_t page);
+/* PGC bangumi: recommendations + detail/episodes (unsigned PGC endpoints). */
+char *bilidesk_client_bangumi_recommend_json(BiliDeskClient *client, int32_t season_type,
+                                             int32_t order, uint32_t page, int32_t ps);
+char *bilidesk_client_bangumi_detail_json(BiliDeskClient *client, int64_t season_id,
+                                          int64_t ep_id);
+/* Creator series / "course". Returns JSON "null" when the video is not in a series. */
+char *bilidesk_client_course_json(BiliDeskClient *client, const char *bvid);
 char *bilidesk_client_danmaku_json(BiliDeskClient *client, int64_t cid,
                                    int32_t duration_sec, int32_t max);
 char *bilidesk_client_player_info_json(BiliDeskClient *client, const char *bvid,
