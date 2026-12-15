@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a universal static library for iOS device + simulator from the Rust workspace.
+# Build a universal static library for iOS device + simulator from bilidesk-rs.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

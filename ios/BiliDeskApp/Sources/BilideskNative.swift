@@ -52,6 +52,11 @@ public final class BilideskNative {
         return take(bilidesk_client_playurl_json(c, bvid, cid, qn, hqAudio ? 1 : 0))
     }
 
+    public func playUrlMuxedJson(bvid: String, cid: Int64, qn: Int32) -> String? {
+        guard let c = client else { return nil }
+        return take(bilidesk_client_playurl_muxed_json(c, bvid, cid, qn))
+    }
+
     public func searchJson(keyword: String, page: UInt32 = 1) -> String? {
         guard let c = client else { return nil }
         return take(bilidesk_client_search_json(c, keyword, page))
@@ -62,7 +67,18 @@ public final class BilideskNative {
         return take(bilidesk_client_danmaku_json(c, cid, durationSec, max))
     }
 
+    public func qrGenerateJson() -> String? {
+        guard let c = client else { return nil }
+        return take(bilidesk_client_qr_generate_json(c))
+    }
+
+    public func qrPollJson(qrcodeKey: String) -> String? {
+        guard let c = client else { return nil }
+        return take(bilidesk_client_qr_poll_json(c, qrcodeKey))
+    }
+
     public func setCookie(_ cookie: String) {
+        ensureClient()
         guard let c = client else { return }
         bilidesk_client_set_cookie(c, cookie)
     }

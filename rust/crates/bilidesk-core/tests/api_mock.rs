@@ -353,6 +353,23 @@ fn playurl_signs_request_and_selects_hevc_with_best_audio() {
 }
 
 #[test]
+fn playurl_muxed_requests_fnval_1_and_parses_durl() {
+    let server = MockServer::start(vec![MockResponse::json(playurl_durl_json())]);
+    let client = client_for(&server, true);
+
+    let res = client.playurl_muxed("BV1xx411c7mD", 100, 80).unwrap();
+    assert_eq!(res.source, "durl");
+    assert_eq!(res.video_url, "https://cdn.example/durl-1.mp4");
+    assert_eq!(res.audio_url, None);
+
+    let reqs = server.requests();
+    assert_eq!(reqs.len(), 1);
+    assert_eq!(reqs[0].path, "/x/player/wbi/playurl");
+    assert_eq!(reqs[0].q("fnval"), Some("1"));
+    verify_wbi_signature(&reqs[0], MIXIN);
+}
+
+#[test]
 fn playurl_auto_requests_4k_and_falls_back_to_regular_tier() {
     let server = MockServer::start(vec![MockResponse::json(playurl_dash_json())]);
     let client = client_for(&server, true);

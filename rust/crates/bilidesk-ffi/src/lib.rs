@@ -436,6 +436,24 @@ pub unsafe extern "C" fn bilidesk_client_playurl_json(
     })
 }
 
+/// Muxed (single MP4 with audio) playback URL for in-app players.
+#[no_mangle]
+pub unsafe extern "C" fn bilidesk_client_playurl_muxed_json(
+    client: *mut BiliDeskClient,
+    bvid: *const c_char,
+    cid: i64,
+    qn: i32,
+) -> *mut c_char {
+    ffi_string(|| {
+        let c = client_ref(client)?;
+        let bvid = c_str(bvid, "bvid")?;
+        if cid <= 0 {
+            return Err(Error::InvalidInput("cid must be positive".into()));
+        }
+        json_string(&c.playurl_muxed(bvid, cid, qn)?)
+    })
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn bilidesk_client_search_json(
     client: *mut BiliDeskClient,

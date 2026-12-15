@@ -429,6 +429,26 @@ impl BiliClient {
             .ok_or_else(|| Error::Parse("没有可用的播放地址".into()))
     }
 
+    /// Resolve a single muxed MP4 (durl, `fnval=1`) so one URL carries both video
+    /// and audio — used by in-app AVPlayer/ExoPlayer playback. `qn_preference`
+    /// uses the settings table (0 = auto → 120); the server may return a lower tier.
+    pub fn playurl_muxed(&self, bvid: &str, cid: i64, qn_preference: i32) -> Result<PlayUrlResult> {
+        let requested = quality::request_qn(qn_preference);
+        let params = vec![
+            ("bvid".to_string(), bvid.to_string()),
+            ("cid".to_string(), cid.to_string()),
+            ("qn".to_string(), requested.to_string()),
+            ("fnval".to_string(), "1".into()),
+            ("fnver".to_string(), "0".into()),
+            ("fourk".to_string(), "1".into()),
+            ("try_look".to_string(), "1".into()),
+        ];
+        let resp = self.api_json("/x/player/wbi/playurl", &params, true, "data")?;
+        let data = Self::require_ok(resp, "取流失败")?;
+        Self::parse_playurl(bvid, cid, requested, &data)
+            .ok_or_else(|| Error::Parse("没有可用的播放地址".into()))
+    }
+
     fn parse_playurl(bvid: &str, cid: i64, requested: i32, data: &Value) -> Option<PlayUrlResult> {
         let duration_ms = data.get("timelength").and_then(Value::as_i64).unwrap_or(0);
         let last_play_ms = data.get("last_play_time").and_then(Value::as_i64).unwrap_or(0);
