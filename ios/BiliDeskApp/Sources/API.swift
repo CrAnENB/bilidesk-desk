@@ -117,7 +117,7 @@ final class BiliAPI {
     }
 
     func qrPoll(key: String) async throws -> QrPollResult {
-        try await call { self.native.qrPollJson(key) }
+        try await call { self.native.qrPollJson(qrcodeKey: key) }
     }
 
     func saveCookie(_ cookie: String) {
