@@ -80,6 +80,9 @@ char *bilidesk_client_nav_json(BiliDeskClient *client);
 char *bilidesk_client_view_json(BiliDeskClient *client, const char *bvid);
 char *bilidesk_client_playurl_json(BiliDeskClient *client, const char *bvid,
                                    int64_t cid, int32_t qn, int high_quality_audio);
+/* Muxed single MP4 (durl, fnval=1) with audio — for in-app players. */
+char *bilidesk_client_playurl_muxed_json(BiliDeskClient *client, const char *bvid,
+                                         int64_t cid, int32_t qn);
 char *bilidesk_client_search_json(BiliDeskClient *client, const char *keyword,
                                   uint32_t page);
 char *bilidesk_client_danmaku_json(BiliDeskClient *client, int64_t cid,
