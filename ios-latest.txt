@@ -1,0 +1,1 @@
+/Users/runner/work/bilidesk-desk/bilidesk-desk/ios/BiliDeskApp/Sources/API.swift:120:49: error: missing argument label 'qrcodeKey:' in call
