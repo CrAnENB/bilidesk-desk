@@ -171,3 +171,7 @@ cargo build --release -p bilidesk-ffi --target x86_64-linux-android
 - `arm64-v8a` APK sha256 `4822a2bedd8be18c58803ee0afd66051a5a8041e3570431563499fdda27d0593`
 - `x86_64` APK sha256 `776aeaf5c59591e101a36e8c7a469770fc15e934b0d1bd5a2130f85f18b1ef4c`
 - iOS 侧本机没有 Swift 编译器，未本地编译；由 GitHub Actions `macos-15` 验证。
+  - run `49559868605`（内核提交 `2f2b1ec`）：成功。
+  - run `49562150940`（界面提交 `020bdb1`）：成功，产物 `bilidesk-ios-ipa`。
+  - 下载产物后经 `sign/sign_adhoc.py` 做 ad-hoc 签名，结构自校验通过（1180 code slots / 3 special slots）；签名 IPA `build/BiliDesk-2.0.2-bangumi-course-adhoc.ipa` 1,713,319 B，sha256 `67eff35861ee67f848fe707a4ad886ce874a9061a78fdf094f0828f0bc80485f`。
+  - 说明：iOS 产物只在 Windows 做签名结构自洽校验，未在 macOS 用 `codesign` 验证，也未做真机安装复查。

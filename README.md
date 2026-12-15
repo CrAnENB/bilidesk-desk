@@ -53,5 +53,6 @@ git push -u origin main
 - Gradle `assembleDebug` / `assembleRelease` 成功；APK 内含两个 `.so`，`aapt dump badging` 正常
 - `cargo test --workspace`：144 tests 通过（含番剧/课程解析 7 项 + HTTP mock 6 项）
 - 真实接口：番剧 `ss28747` 325 集、课程 `BV1UbmgBFExH` 9 集 2 分组、两处分集均成功取到播放地址
+- 番剧/课程界面提交后 iOS Actions run `49562150940` 成功；Android `assembleDebug` 成功（产物哈希见接入文档）
 
 iOS 侧已由 GitHub Actions `macos-15` runner 构建成功并验证：`iOS Desk` run 成功产出 IPA（1,307,278B，sha256 `88c735fc1b610b5968ea835997a0bc93f408989d1a4d4317e02f78bbb0846dbe`），`BiliDesk` 为 arm64 Mach-O 3,142,752B，含 423 处 `bilidesk_` 与 Rust panic 标记，bundle `com.bilidesk.desk` 2.0.2 / MinimumOSVersion 16.0。
