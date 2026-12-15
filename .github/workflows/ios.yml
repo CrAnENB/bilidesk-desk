@@ -56,6 +56,27 @@ jobs:
           ls -la build/BiliDesk.ipa
           unzip -l build/BiliDesk.ipa | head -30
 
+      - name: Publish build errors to ci-errors branch
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/ci-errors
+          if [ -f ios/build.log ]; then
+            grep -E "error:" ios/build.log | head -60 > /tmp/ci-errors/ios-latest.txt || true
+            if [ ! -s /tmp/ci-errors/ios-latest.txt ]; then
+              tail -80 ios/build.log > /tmp/ci-errors/ios-latest.txt
+            fi
+          else
+            echo "no build.log found" > /tmp/ci-errors/ios-latest.txt
+          fi
+          cd /tmp/ci-errors
+          git init -q -b ci-errors
+          git add ios-latest.txt
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "ios build errors: ${GITHUB_SHA:-local}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-errors
+
       - uses: actions/upload-artifact@v4
         with:
           name: bilidesk-ios-ipa
