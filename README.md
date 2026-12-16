@@ -17,20 +17,25 @@ Android 用 Kotlin + JNI + ExoPlayer，iOS 用 SwiftUI + AVPlayer，两端共享
 | `.github/workflows/android.yml` | `ubuntu-latest` 出 APK 并上传 artifact |
 | `.github/workflows/ios.yml` | `macos-15` 出 IPA 并上传 artifact |
 
-## 触发云端构建
+## 仓库与云端构建
 
-1. 在 GitHub 新建仓库（例：`bilidesk-mobile`），把本目录内容推到 `main`。
-2. 两个 workflow 在 `push` 与手动 `workflow_dispatch` 时触发，产物在 Actions 页的 Artifacts 下载。
-3. 推送命令（在本目录执行，替换 `<OWNER>/<REPO>`）：
+仓库地址：https://github.com/CrAnENB/bilidesk-desk，默认分支 `bilidesk-mobile-ci`。
+
+两个 workflow 在 `push` 与手动 `workflow_dispatch` 时触发，产物在 Actions 页的 Artifacts 下载：
+
+| workflow | runner | 产物 |
+|---|---|---|
+| `.github/workflows/android.yml` | `ubuntu-latest` | arm64 / x86_64 Debug APK |
+| `.github/workflows/ios.yml` | `macos-15` | 未签名 IPA |
+
+本地克隆后推送：
 
 ```bash
-git init -b main
-git remote add origin https://github.com/<OWNER>/<REPO>.git
-git add . && git commit -m "BiliDesk Rust core: Android + iOS"
-git push -u origin main
+git clone https://github.com/CrAnENB/bilidesk-desk.git
+cd bilidesk-desk
+git add . && git commit -m "your change"
+git push origin bilidesk-mobile-ci
 ```
-
-凭据通过 `gh auth login` 或 Personal Access Token 提供；仓库设为私有时 Actions 分钟数按账户配额计费。
 
 ## 客户端功能
 
