@@ -1,4 +1,14 @@
-# BiliDesk Rust Core — Android / iOS Desk
+# BiliDesk Mobile
+
+一句话：**一个用 Rust 做内核、安卓和苹果手机都能装的 B 站客户端**，两端共用同一套核心代码。
+
+给谁用：想在手机上看 B 站视频、弹幕、番剧和课程合集，又想看一个"内核跨平台"真实工程长什么样的人。
+能干嘛：搜视频、看详情、选画质、看弹幕、扫码登录、追番剧、看 UP 主课程合集——点进去就能一路播到尾。
+
+![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
+![iOS](https://img.shields.io/badge/iOS-000000?style=flat-square&logo=apple&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
 平台无关内核（`bilidesk-core`）+ C ABI（`bilidesk-ffi`）驱动的 B 站客户端。
 Android 用 Kotlin + JNI + ExoPlayer，iOS 用 SwiftUI + AVPlayer，两端共享同一份 Rust 源码与头文件。
